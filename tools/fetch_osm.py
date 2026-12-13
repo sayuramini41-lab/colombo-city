@@ -5,6 +5,7 @@ Map data (c) OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/cop
 """
 import json
 import math
+import os
 import sys
 import time
 import urllib.parse
@@ -156,6 +157,7 @@ if __name__ == "__main__":
     result = convert(download())
     if len(result["buildings"]) < 200 or len(result["roads"]) < 100:
         sys.exit("Downloaded map looks incomplete")
+    os.makedirs(os.path.dirname(sys.argv[1]) or ".", exist_ok=True)
     with open(sys.argv[1], "w") as f:
         json.dump(result, f, separators=(",", ":"))
     print({k: len(v) for k, v in result.items()})
