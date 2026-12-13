@@ -99,7 +99,7 @@ func _make_ground() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(8000, 8000)
 	mesh.mesh = plane
-	mesh.position.y = -0.05
+	mesh.position.y = -0.15
 	mesh.material_override = _material(Color(0.62, 0.58, 0.50))
 	add_child(mesh)
 

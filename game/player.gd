@@ -31,6 +31,7 @@ func _ready() -> void:
 	arm.add_excluded_object(get_rid())
 	pivot.add_child(arm)
 	var cam := Camera3D.new()
+	cam.near = 0.5  # better depth precision, stops distant water flickering
 	cam.far = 3000.0
 	cam.fov = 70.0
 	arm.add_child(cam)
