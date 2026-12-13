@@ -1,0 +1,6 @@
+game/.godot/
+game/data/colombo.json
+build/
+*.apk
+*.keystore
+__pycache__/

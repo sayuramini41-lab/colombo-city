@@ -1,0 +1,78 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: 4.4.1
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Restore map data
+        uses: actions/cache@v4
+        with:
+          path: game/data/colombo.json
+          key: map-${{ hashFiles('tools/fetch_osm.py') }}
+
+      - name: Download Colombo map from OpenStreetMap
+        run: test -f game/data/colombo.json || python3 tools/fetch_osm.py game/data/colombo.json
+
+      - name: Install Godot and Android export templates
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          curl -fsSL -o godot.zip $base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          curl -fsSL -o templates.tpz $base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
+          dir=$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p $dir
+          unzip -q -j templates.tpz 'templates/android_*' 'templates/version.txt' -d $dir
+
+      - name: Set up signing and SDK paths
+        run: |
+          keytool -genkeypair -keystore $HOME/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          mkdir -p $HOME/.config/godot
+          cat > $HOME/.config/godot/editor_settings-4.4.tres <<EOT
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOT
+
+      - name: Build APK
+        run: |
+          mkdir -p build
+          ./godot --headless --path game --import
+          ./godot --headless --path game --export-debug Android ../build/colombo-city.apk
+          test -s build/colombo-city.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colombo-city-apk
+          path: build/colombo-city.apk
+
+      - name: Publish APK to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest-build >/dev/null 2>&1 || gh release create latest-build \
+            --target "$GITHUB_SHA" --title "Colombo City (latest build)" \
+            --notes "Map data © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright"
+          gh release upload latest-build build/colombo-city.apk --clobber
