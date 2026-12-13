@@ -9,6 +9,7 @@ var look_finger := -1
 var origin := Vector2.ZERO
 var pad := Control.new()
 var knob := Vector2.ZERO
+var drone_button: Button
 
 
 func _init(p: CharacterBody3D) -> void:
@@ -20,6 +21,14 @@ func _ready() -> void:
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pad.draw.connect(_draw_stick)
 	add_child(pad)
+	var button := Button.new()
+	button.text = "  DRONE VIEW  "
+	button.add_theme_font_size_override("font_size", 28)
+	button.focus_mode = Control.FOCUS_NONE
+	button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	add_child(button)
+	drone_button = button
 	# OpenStreetMap requires visible credit.
 	var credit := Label.new()
 	credit.text = "Map data © OpenStreetMap contributors (ODbL) · openstreetmap.org/copyright"
@@ -34,7 +43,9 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed:
+		if event.pressed and drone_button.get_global_rect().has_point(event.position):
+			player.toggle_drone()
+		elif event.pressed:
 			if event.position.x < pad.size.x / 2 and stick_finger < 0:
 				stick_finger = event.index
 				origin = event.position

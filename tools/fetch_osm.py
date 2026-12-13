@@ -24,7 +24,7 @@ ROAD_WIDTH = {
     "residential": 7, "unclassified": 7, "service": 4.5, "living_street": 5,
     "pedestrian": 6, "footway": 2.5, "path": 2, "cycleway": 2.5,
 }
-CELL = 12.0  # sea grid size in metres
+CELL = 6.0  # sea grid size in metres
 
 
 def project(lat, lon):
@@ -122,7 +122,7 @@ def sea_cells(coast):
 
 
 def convert(elements):
-    out = {"buildings": [], "roads": [], "water": [], "parks": [], "sea": []}
+    out = {"buildings": [], "roads": [], "water": [], "parks": [], "sea": [], "coast": []}
     coast = []
     for el in elements:
         tags = el.get("tags", {})
@@ -148,6 +148,7 @@ def convert(elements):
         elif "leisure" in tags and closed:
             out["parks"].append(pts[:-1])
     out["sea"] = sea_cells(coast)
+    out["coast"] = coast
     out["tower"] = project(6.92708, 79.85842)  # Lotus Tower
     out["spawn"] = project(6.92420, 79.84520)  # Galle Face Green
     return out

@@ -9,6 +9,7 @@ Every push builds the game with GitHub Actions. Download `colombo-city.apk` from
 ## Controls
 - Left half of the screen: move (push fully to run)
 - Right half: look around
+- DRONE VIEW button: aerial view of the city
 
 ## Credits
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the ODbL.
